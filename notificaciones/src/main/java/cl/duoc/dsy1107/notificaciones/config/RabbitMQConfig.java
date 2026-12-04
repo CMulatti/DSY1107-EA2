@@ -30,7 +30,9 @@ public class RabbitMQConfig {
 
     // ========== EXCHANGES ==========
 
-    /** Recibe los eventos del backend y los reparte según la routing key. */
+    /** Recibe los eventos del backend y los reparte según la routing key.
+     * True (durable): the exchange is saved to disk and survives a RabbitMQ restart
+     * autoDelete false: RabbitMQ does not delete the exchange when its last binding goes away. With true, it would delete itself as soon as nothing was bound to it. We want it to stay even when no queue is attached.*/
     @Bean
     public TopicExchange eventsExchange() {
         return new TopicExchange(props.exchangeEvents(), true, false);

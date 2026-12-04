@@ -44,7 +44,7 @@ public class AprobadorListener {
 
         } catch (Exception e) {
             log.error("[APROBADOR] Mensaje inválido o con fallo, va a la DLQ: {}", e.getMessage());
-            canal.basicNack(deliveryTag, false, false);
+            canal.basicNack(deliveryTag, false, false); //bfalse: only this message (true would reject every unconfirmed message up to this tag). b1 false: true/false: whether to requeue.
             log.warn("[APROBADOR] NACK enviado sin reencolar (deliveryTag={})", deliveryTag);
         }
     }

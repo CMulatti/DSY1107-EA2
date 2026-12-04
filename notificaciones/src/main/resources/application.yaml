@@ -14,7 +14,7 @@ spring:
         #El consumidor confirma (ACK) a mano, cuando termina su trabajo.
         acknowledge-mode: manual
         # Un mensaje a la vez por consumidor.
-        prefetch: 1
+        prefetch: 1 #Prefetch is how many messages RabbitMQ is allowed to hand to a consumer before it confirms the ones it already has.
 
 # Todos los nombres de la mensajería, en un solo lugar.
 app:
