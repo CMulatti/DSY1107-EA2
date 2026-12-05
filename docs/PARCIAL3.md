@@ -329,3 +329,7 @@ docker start kafka-2
 - `vacaciones-metricas.DLT` se crea con el comando de la sección 8, no desde `kafkaadmin`.
 - Los ids del simulador parten del reloj para no chocar con la idempotencia.
 - Antes de desplegar en ECS hay que poner `APP_KAFKA_ENABLED=false` en `ecs.tf` (Kafka corre solo en local).
+
+  ## 12. Evidencias
+
+Las capturas y detalles adicionales se encuentran en el informe.
