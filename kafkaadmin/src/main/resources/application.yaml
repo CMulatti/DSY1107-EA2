@@ -1,0 +1,34 @@
+spring:
+  application:
+    name: kafkaadmin
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9093,localhost:9094
+    admin:
+      fail-fast: true               # the app does not start if the brokers are unreachable
+      modify-topic-configs: true    # changing a value here updates the existing topic
+
+server:
+  port: 8096
+
+# All topics and their settings, in one place.
+app:
+  kafka:
+    topics:
+      eventos:                      # stream of solicitud events (created / decided)
+        name: vacaciones-eventos
+        partitions: 3
+        replicas: 3
+        cleanup-policy: delete
+        retention-ms: 604800000     # 7 days
+      metricas:                     # per-month counters (only the latest value per key is kept)
+        name: vacaciones-metricas
+        partitions: 3
+        replicas: 3
+        cleanup-policy: compact
+        retention-ms: -1
+      dlt:                          # events that still failed after all retries
+        name: vacaciones-eventos.DLT
+        partitions: 3
+        replicas: 3
+        cleanup-policy: delete
+        retention-ms: 2592000000    # 30 days
