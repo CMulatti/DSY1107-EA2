@@ -60,37 +60,7 @@ RECHAZADA), `comentarioAprobador`, `ocurridoEn`. El `messageId` es `solicitud-<i
 - Después de guardar, `analitica` publica los contadores del mes en `vacaciones-metricas` (clave = mes).
 - `notificaciones` lanza `[ALERT]` la primera vez que un mes llega a `app.cobertura.umbral-aprobadas` (3) vacaciones aprobadas.
 
-### Qué pasa con una solicitud
 
-```mermaid
-sequenceDiagram
-    actor S as Solicitante
-    actor A as Aprobador
-    participant FE as Frontend
-    participant BE as backend
-    participant R as RabbitMQ
-    participant K as Kafka
-    participant AN as analitica
-    participant N as notificaciones
-
-    S->>FE: Crea la solicitud
-    FE->>BE: POST /solicitudes (JWT de Cognito)
-    BE->>BE: Guarda en MySQL (PENDIENTE)
-    BE->>R: Evento solicitud.creada
-    BE->>K: vacaciones-eventos (tipo creada)
-    R->>N: Aviso al aprobador y auditoría
-    K->>AN: Cuenta la solicitud (idempotente)
-    AN->>K: vacaciones-metricas (contadores del mes)
-
-    A->>FE: Aprueba o rechaza
-    FE->>BE: PUT /solicitudes/{id}/decision
-    BE->>R: Evento solicitud.decidida
-    BE->>K: vacaciones-eventos (tipo decidida)
-    R->>N: Aviso al solicitante y auditoría
-    K->>AN: Suma aprobada/rechazada y días
-    AN->>K: vacaciones-metricas (actualizado)
-    K->>N: Si el mes llega al umbral: [ALERT]
-```
 
 ## 4. Arquitectura
 
