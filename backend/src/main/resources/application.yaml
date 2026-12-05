@@ -72,12 +72,29 @@ spring:
     password: ${RABBITMQ_PASSWORD:admin123}
     connection-timeout: 2s
 
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9093,localhost:9094
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all                       # the send succeeds only when the in-sync replicas have the message
+      properties:
+        spring.json.add.type.headers: false   # do not put the Java class name in the message
+        linger.ms: 20                 # wait up to 20 ms to group messages into one batch
+        # Fail fast when Kafka is down, so a solicitud request never hangs (like connection-timeout for RabbitMQ).
+        max.block.ms: 2000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
+
 app:
   rabbit:
     enabled: true
     exchange-events: solicitudes.events
     routing-key-creada: solicitud.creada
     routing-key-decidida: solicitud.decidida
+  kafka:
+    enabled: true
+    topic-eventos: vacaciones-eventos
 
 
 server:

@@ -1,6 +1,7 @@
 package cl.duoc.dsy1107.ae1.solicitudes;
 
 import cl.duoc.dsy1107.ae1.mensajeria.SolicitudEventPublisher;
+import cl.duoc.dsy1107.ae1.mensajeria.SolicitudKafkaPublisher;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
@@ -24,9 +25,14 @@ public class SolicitudController {
 
     private final SolicitudEventPublisher publicador;
 
-    public SolicitudController(SolicitudService servicio, SolicitudEventPublisher publicador) {
+    private final SolicitudKafkaPublisher publicadorKafka;
+
+
+    public SolicitudController(SolicitudService servicio, SolicitudEventPublisher publicador,
+                               SolicitudKafkaPublisher publicadorKafka) {
         this.servicio = servicio;
         this.publicador = publicador;
+        this.publicadorKafka = publicadorKafka;
     }
 
     public record SolicitudNueva(
@@ -89,6 +95,7 @@ public class SolicitudController {
             @RequestHeader("Authorization") String authorization) {
         Solicitud creada = servicio.crear(claims(authorization), datos.fechaInicio(), datos.fechaFin(), datos.motivo());
         publicador.solicitudCreada(creada);
+        publicadorKafka.solicitudCreada(creada);
         SolicitudVista vista = SolicitudVista.de(creada);
         return ResponseEntity.created(URI.create("/solicitudes/" + vista.id())).body(vista);
     }
@@ -114,6 +121,7 @@ public class SolicitudController {
     public SolicitudVista decidir(@PathVariable long id, @Valid @RequestBody Decision decision) {
         Solicitud decidida = servicio.decidir(id, decision.estado(), decision.comentario());
         publicador.solicitudDecidida(decidida);
+        publicadorKafka.solicitudDecidida(decidida);
         return SolicitudVista.de(decidida);
     }
 }
