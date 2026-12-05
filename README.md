@@ -1,7 +1,7 @@
 ## DSY1107 - PARCIAL3 - Streaming de solicitudes de vacaciones con Apache Kafka
 
 > [!IMPORTANT]
-> Documentación: [docs/PARCIAL2.md](https://github.com/CMulatti/DSY1107-EA2/blob/etapa4-kafka/docs/PARCIAL3.md)
+> Documentación: [docs/PARCIAL3.md](https://github.com/CMulatti/DSY1107-EA2/blob/etapa4-kafka/docs/PARCIAL3.md)
 > El trabajo está en la rama `etapa3-rabbitmq`.
 
 
