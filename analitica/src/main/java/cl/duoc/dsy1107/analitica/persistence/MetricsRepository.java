@@ -2,9 +2,11 @@ package cl.duoc.dsy1107.analitica.persistence;
 
 import cl.duoc.dsy1107.analitica.model.MonthlyMetrics;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 /** The SQL of analitica. No business rules here. */
@@ -54,7 +56,14 @@ public class MetricsRepository {
                 .update();
     }
 
-    // Reads the current counters of one month (empty if the month has no row yet).
+    // Turns one SQL row into a MonthlyMetrics object. Shared by both queries below.
+    private static final RowMapper<MonthlyMetrics> METRICS_MAPPER = (rs, rowNum) -> new MonthlyMetrics(
+            rs.getString("period"),
+            rs.getLong("created"),
+            rs.getLong("approved"),
+            rs.getLong("rejected"),
+            rs.getLong("approved_days"));
+
     public Optional<MonthlyMetrics> findByPeriod(String period) {
         return jdbc.sql("""
                     SELECT period, created, approved, rejected, approved_days
@@ -62,12 +71,17 @@ public class MetricsRepository {
                     WHERE period = :period
                     """)
                 .param("period", period)
-                .query((rs, rowNum) -> new MonthlyMetrics(
-                        rs.getString("period"),
-                        rs.getLong("created"),
-                        rs.getLong("approved"),
-                        rs.getLong("rejected"),
-                        rs.getLong("approved_days")))
+                .query(METRICS_MAPPER)
                 .optional();
+    }
+
+    public List<MonthlyMetrics> findAll() {
+        return jdbc.sql("""
+                    SELECT period, created, approved, rejected, approved_days
+                    FROM monthly_metrics
+                    ORDER BY period
+                    """)
+                .query(METRICS_MAPPER)
+                .list();
     }
 }

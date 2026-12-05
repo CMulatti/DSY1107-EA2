@@ -39,6 +39,10 @@ spring:
       acks: all
       properties:
         spring.json.add.type.headers: false
+        linger.ms: 20
+        max.block.ms: 2000
+        request.timeout.ms: 2000
+        delivery.timeout.ms: 5000
 
 # All Kafka names, in one place.
 app:
@@ -46,6 +50,8 @@ app:
     topics:
       eventos: vacaciones-eventos
       metricas: vacaciones-metricas
+  simulador:
+    enabled: true
 
 server:
   port: 8099
