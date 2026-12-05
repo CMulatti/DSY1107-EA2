@@ -16,6 +16,26 @@ spring:
         # Un mensaje a la vez por consumidor.
         prefetch: 1 #Prefetch is how many messages RabbitMQ is allowed to hand to a consumer before it confirms the ones it already has.
 
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9093,localhost:9094
+    consumer:
+      group-id: notificaciones-cobertura
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.value.default.type: cl.duoc.dsy1107.notificaciones.model.MonthlyMetrics
+        spring.json.use.type.headers: false
+        spring.json.trusted.packages: cl.duoc.dsy1107.notificaciones.model
+    # Needed only to publish failed messages to the dead-letter topic.
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+
 # Todos los nombres de la mensajería, en un solo lugar.
 app:
   rabbit:
@@ -40,3 +60,11 @@ app:
       routing-key: solicitud.*
       dlq: auditoria.solicitudes.dlq
       dlq-routing-key: auditoria.dead
+
+  kafka:
+    topics:
+      metricas: vacaciones-metricas
+  cobertura:
+    # An alert is raised when a month reaches this many approved vacations.
+    # Temporarily 1 so we see the alert at once; set it to 3 afterwards.
+    umbral-aprobadas: 3
