@@ -1,0 +1,15 @@
+# Kafka UI: administración visual de brokers, topics y consumer groups.
+# Levantar DESPUÉS de kafka/docker-compose.yml (usa su red).
+services:
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: kafka-ui
+    ports: ["8090:8080"] #HOST_PORT : CONTAINER_PORT
+    environment:  #These variables tell Kafka UI which Kafka cluster to connect to.
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-1:29092,kafka-2:29092,kafka-3:29092
+
+networks:
+  default:
+    name: kafka-net
+    external: true
