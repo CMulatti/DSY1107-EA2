@@ -45,6 +45,7 @@ app:
   kafka:
     topics:
       eventos: vacaciones-eventos
+      metricas: vacaciones-metricas
 
 server:
   port: 8099

@@ -1,8 +1,11 @@
 package cl.duoc.dsy1107.analitica.persistence;
 
+import cl.duoc.dsy1107.analitica.model.MonthlyMetrics;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
 
 /** The SQL of analitica. No business rules here. */
 @Repository
@@ -49,5 +52,22 @@ public class MetricsRepository {
                 .param("rejected", rejected)
                 .param("days", approvedDays)
                 .update();
+    }
+
+    // Reads the current counters of one month (empty if the month has no row yet).
+    public Optional<MonthlyMetrics> findByPeriod(String period) {
+        return jdbc.sql("""
+                    SELECT period, created, approved, rejected, approved_days
+                    FROM monthly_metrics
+                    WHERE period = :period
+                    """)
+                .param("period", period)
+                .query((rs, rowNum) -> new MonthlyMetrics(
+                        rs.getString("period"),
+                        rs.getLong("created"),
+                        rs.getLong("approved"),
+                        rs.getLong("rejected"),
+                        rs.getLong("approved_days")))
+                .optional();
     }
 }

@@ -31,7 +31,7 @@ public class MetricsService {
      * so a retry processes the event again instead of skipping it as a duplicate.
      */
     @Transactional
-    public void process(SolicitudEvento event) {
+    public String process(SolicitudEvento event) {
         // 1. A broken event is rejected before touching the database (permanent error).
         validate(event);
         LocalDate start = parseDate(event.fechaInicio(), "fechaInicio");
@@ -43,7 +43,7 @@ public class MetricsService {
         // 2. Idempotency: if we already processed this messageId, do nothing.
         if (!repository.markProcessed(event.messageId())) {
             log.info("[METRICS] Duplicate ignored: {}", event.messageId());
-            return;
+            return null;
         }
 
         // 3. Update the counters of the month in which the vacation starts.
@@ -58,6 +58,7 @@ public class MetricsService {
             repository.addToPeriod(period, 0, 0, 1, 0);             // RECHAZADA
         }
         log.info("[METRICS] Counted {} for {} ({})", event.tipo(), period, event.messageId());
+        return period;
     }
 
     private void validate(SolicitudEvento event) {
