@@ -1,4 +1,4 @@
-# Etapa 4 – Kafka (EA3)
+# Etapa 4: Streaming de solicitudes de vacaciones con Apache Kafka
 
 ## 1. Resumen
 
