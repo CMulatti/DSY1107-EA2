@@ -6,9 +6,13 @@ spring:
     admin:
       fail-fast: true               # the app does not start if the brokers are unreachable
       modify-topic-configs: true    # changing a value here updates the existing topic
+  web:
+    error:
+      include-message: always # show our error messages in the JSON (local admin tool)
 
 server:
   port: 8096
+
 
 # All topics and their settings, in one place.
 app:
