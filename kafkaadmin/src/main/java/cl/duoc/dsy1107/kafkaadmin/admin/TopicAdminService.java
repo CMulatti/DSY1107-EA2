@@ -7,21 +7,11 @@ import org.apache.kafka.clients.admin.ConfigEntry;
 import org.apache.kafka.clients.admin.NewPartitions;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.admin.TopicDescription;
-import org.apache.kafka.common.KafkaFuture;
 import org.apache.kafka.common.Node;
 import org.apache.kafka.common.TopicPartitionInfo;
 import org.apache.kafka.common.config.ConfigResource;
-import org.apache.kafka.common.errors.InvalidConfigurationException;
-import org.apache.kafka.common.errors.InvalidPartitionsException;
-import org.apache.kafka.common.errors.InvalidReplicationFactorException;
-import org.apache.kafka.common.errors.InvalidRequestException;
-import org.apache.kafka.common.errors.InvalidTopicException;
-import org.apache.kafka.common.errors.TopicExistsException;
-import org.apache.kafka.common.errors.UnknownTopicOrPartitionException;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.web.server.ResponseStatusException;
-import org.apache.kafka.common.errors.RetriableException;
+import static cl.duoc.dsy1107.kafkaadmin.admin.KafkaCalls.await;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -30,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.concurrent.ExecutionException;
+
 
 /**
  * Manages Kafka topics: list, describe, create, change settings, add partitions, delete.
@@ -163,46 +153,5 @@ public class TopicAdminService {
         return ids;
     }
 
-    // ---------- Waiting for Kafka and handling errors ----------
 
-    /**
-     * Waits until Kafka answers and returns the result.
-     * If Kafka reports an error, we turn it into an HTTP error with a clear status code.
-     */
-    private <T> T await(KafkaFuture<T> future) {
-        try {
-            return future.get();
-        } catch (ExecutionException e) {
-            // Kafka's real error is inside the ExecutionException.
-            throw toHttpError(e.getCause());
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, "Interrupted while waiting for Kafka");
-        }
-    }
-
-    /** Chooses the HTTP status that best describes a Kafka error. */
-    private ResponseStatusException toHttpError(Throwable kafkaError) {
-        if (kafkaError instanceof UnknownTopicOrPartitionException) {
-            return new ResponseStatusException(HttpStatus.NOT_FOUND, "Topic not found");
-        }
-        if (kafkaError instanceof TopicExistsException) {
-            return new ResponseStatusException(HttpStatus.CONFLICT, "The topic already exists");
-        }
-        // The request itself was wrong: invalid name, fewer partitions, more replicas than brokers...
-        if (kafkaError instanceof InvalidRequestException
-                || kafkaError instanceof InvalidPartitionsException
-                || kafkaError instanceof InvalidReplicationFactorException
-                || kafkaError instanceof InvalidConfigurationException
-                || kafkaError instanceof InvalidTopicException) {
-            return new ResponseStatusException(HttpStatus.BAD_REQUEST, kafkaError.getMessage());
-        }
-        // Temporary problem (timeout, broker briefly unavailable): the client can try again later.
-        if (kafkaError instanceof RetriableException) {
-            return new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
-                    "Kafka is temporarily unavailable, try again");
-        }
-        // Anything else: Kafka itself had a problem.
-        return new ResponseStatusException(HttpStatus.BAD_GATEWAY, "Kafka error: " + kafkaError.getMessage());
-    }
 }
