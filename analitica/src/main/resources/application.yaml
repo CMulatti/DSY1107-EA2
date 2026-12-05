@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: analitica
+  web:
+    error:
+      include-message: always # show our error messages
+
+  datasource:
+    # allowPublicKeyRetrieval and useSSL=false avoid a common login error with MySQL 8 in Docker.
+    url: jdbc:mysql://localhost:3307/analitica?allowPublicKeyRetrieval=true&useSSL=false
+    username: analitica
+    password: ${ANALITICA_DB_PASSWORD:analitica123}
+
+  jpa:
+    hibernate:
+      ddl-auto: none        # the schema is created by Flyway; we use plain SQL, not entities
+
+  flyway:
+    enabled: true
+
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9093,localhost:9094
+
+server:
+  port: 8099

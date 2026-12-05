@@ -65,7 +65,23 @@ services:
       KAFKA_MIN_INSYNC_REPLICAS: 2
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"  #limits memory per broker.
-
+      
+      
+  mysql-analitica:
+    image: mysql:8.4
+    container_name: mysql-analitica
+    ports: ["3307:3306"]          # 3307 so it does not clash with XAMPP's MySQL on 3306
+    environment:
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: analitica
+      MYSQL_USER: analitica
+      MYSQL_PASSWORD: analitica123
+    volumes:
+      - mysql-analitica-data:/var/lib/mysql
+      
+volumes:
+  mysql-analitica-data:
+  
 # By giving this network a fixed name, another Compose project (KafkaUI) can connect to it.
 networks:
   default:
