@@ -329,4 +329,3 @@ docker start kafka-2
 - `vacaciones-metricas.DLT` se crea con el comando de la sección 8, no desde `kafkaadmin`.
 - Los ids del simulador parten del reloj para no chocar con la idempotencia.
 - Antes de desplegar en ECS hay que poner `APP_KAFKA_ENABLED=false` en `ecs.tf` (Kafka corre solo en local).
-- El flujo completo desde el frontend (login con Cognito, backend, RabbitMQ y Kafka) se probará en la demostración grabada, porque requiere recrear la infraestructura de AWS con Terraform. Las pruebas de esta tabla usaron eventos con el mismo formato que publica el backend.
