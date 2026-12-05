@@ -10,6 +10,8 @@ spring:
     url: jdbc:mysql://localhost:3307/analitica?allowPublicKeyRetrieval=true&useSSL=false
     username: analitica
     password: ${ANALITICA_DB_PASSWORD:analitica123}
+    hikari:
+      connection-timeout: 2000     # fail fast if MySQL is down, so each retry does not wait 30 s
 
   jpa:
     hibernate:
@@ -20,6 +22,29 @@ spring:
 
   kafka:
     bootstrap-servers: localhost:9092,localhost:9093,localhost:9094
+    consumer:
+      group-id: analitica-eventos
+      auto-offset-reset: earliest        # a group that is new reads the topic from the beginning
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      # ErrorHandlingDeserializer catches broken JSON instead of crashing the consumer.
+      value-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      properties:
+        spring.deserializer.value.delegate.class: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+        spring.json.value.default.type: cl.duoc.dsy1107.analitica.model.SolicitudEvento
+        spring.json.use.type.headers: false      # the backend does not send the Java class name
+        spring.json.trusted.packages: cl.duoc.dsy1107.analitica.model
+    producer: # used to publish to the dead-letter topic (and later the metrics)
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+      acks: all
+      properties:
+        spring.json.add.type.headers: false
+
+# All Kafka names, in one place.
+app:
+  kafka:
+    topics:
+      eventos: vacaciones-eventos
 
 server:
   port: 8099
