@@ -204,13 +204,7 @@ DSY1107-EA3/
 - `min.insync.replicas=2` en los brokers y `acks=all` en los productores: con un broker caído se sigue escribiendo.
 - La clave `solicitudId` envía los eventos de una misma solicitud a la misma partición, así que se leen en orden (creada antes que decidida).
 - Los DLT tienen el mismo número de particiones que el topic original porque el mensaje fallido se publica en la misma partición.
-- `kafkaadmin` crea los tres primeros al iniciar. El de métricas DLT se crea una vez a mano:
 
-```bash
-docker exec -it kafka-1 kafka-topics --bootstrap-server kafka-1:29092 --create \
-  --topic vacaciones-metricas.DLT --partitions 3 --replication-factor 3 \
-  --config cleanup.policy=delete --config retention.ms=2592000000
-```
 
 ## 9. kafkaadmin: operaciones de administración
 
@@ -326,7 +320,6 @@ docker start kafka-2
 - Las solicitudes modificadas o eliminadas (`PUT` y `DELETE /solicitudes/{id}`) no publican eventos, así que no afectan las métricas.
 - Las alertas ya enviadas se guardan en memoria: tras reiniciar `notificaciones`, un mes puede alertar de nuevo.
 - La API de `kafkaadmin` no tiene autenticación (uso solo de desarrollo).
-- `vacaciones-metricas.DLT` se crea con el comando de la sección 8, no desde `kafkaadmin`.
 - Los ids del simulador parten del reloj para no chocar con la idempotencia.
 - Antes de desplegar en ECS hay que poner `APP_KAFKA_ENABLED=false` en `ecs.tf` (Kafka corre solo en local).
 

@@ -12,6 +12,10 @@ import java.net.URI;
 import java.util.List;
 import java.util.Map;
 
+/** the REST endpoints under /api/topics:
+ * list, describe, create, change config, increase partitions, delete
+ */
+
 @RestController
 @RequestMapping("/api/topics")
 public class TopicController {

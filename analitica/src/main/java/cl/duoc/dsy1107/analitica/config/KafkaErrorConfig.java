@@ -39,13 +39,13 @@ public class KafkaErrorConfig {
 
         // 2. How long to wait between retries (temporary errors only): 1 s, 2 s, 4 s, 8 s.
         //    The fixed alternative from class would be: new FixedBackOff(1000L, 3)
-        ExponentialBackOffWithMaxRetries backOff = new ExponentialBackOffWithMaxRetries(4);
-        backOff.setInitialInterval(1000L);
-        backOff.setMultiplier(2.0);
-        backOff.setMaxInterval(10000L);
+        ExponentialBackOffWithMaxRetries backOff = new ExponentialBackOffWithMaxRetries(4); //At most 4 retries after the first attempt, so 5 attempts in total. After that, the message goes to the DLT
+        backOff.setInitialInterval(1000L); //The first wait is 1,000 ms (1 second)
+        backOff.setMultiplier(2.0); //Each wait is double the previous one
+        backOff.setMaxInterval(10000L); //No single wait will be longer than 10,000 ms (10 seconds)
 
         // 3. The handler joins both: retry with the back-off, then give up to the DLT.
-        DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, backOff);
+        DefaultErrorHandler handler = new DefaultErrorHandler(recoverer, backOff); //First it retries with the back-off, and when it gives up, it hands the message to the DLT."
 
         // 4. Permanent errors: retrying cannot fix them, so they go to the DLT at once.
         //    (Broken JSON is already treated this way by Spring Kafka.)

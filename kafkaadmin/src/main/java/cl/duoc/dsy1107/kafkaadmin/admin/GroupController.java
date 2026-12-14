@@ -6,6 +6,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**the endpoints under /api/groups, including reset-offsets
+ *
+ */
+
 @RestController
 @RequestMapping("/api/groups")
 public class GroupController {

@@ -4,8 +4,8 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092,localhost:9093,localhost:9094
     admin:
-      fail-fast: true               # the app does not start if the brokers are unreachable
-      modify-topic-configs: true    # changing a value here updates the existing topic
+      fail-fast: true               # the app does not start if the brokers are unreachable. If KafkaAdmin can't reach Kafka, the application stops with an error, instead of starting without topics.
+      modify-topic-configs: true    # changing a value here updates the existing topic. for a topic that already exists, it also applies changed settings, such as the retention, and not only creates missing topics.
   web:
     error:
       include-message: always # show our error messages in the JSON (local admin tool)
@@ -23,16 +23,22 @@ app:
         partitions: 3
         replicas: 3
         cleanup-policy: delete
-        retention-ms: 604800000     # 7 days
+        retention-ms: 604800000     # 7 days these are events, a record of things that happened. Consumers read them soon after, and a week of history is enough for replay or recovery
       metricas:                     # per-month counters (only the latest value per key is kept)
         name: vacaciones-metricas
         partitions: 3
         replicas: 3
-        cleanup-policy: compact
+        cleanup-policy: compact #these are state, the current figures of each month. Only the latest value per month matters, so Kafka keeps that and drops the older ones
         retention-ms: -1
       dlt:                          # events that still failed after all retries
         name: vacaciones-eventos.DLT
         partitions: 3
         replicas: 3
         cleanup-policy: delete
-        retention-ms: 2592000000    # 30 days
+        retention-ms: 2592000000    # 30 days failed messages need a human to review them, so they stay longer than normal events. After 30 days they have either been handled or are no longer useful.
+      dlt-metricas: # metrics messages that still failed after all retries
+        name: vacaciones-metricas.DLT # original topic name + ".DLT": the error handler builds this name, so it must match exactly
+        partitions: 3 # same as vacaciones-metricas, because a failed message goes to the same partition number
+        replicas: 3 # 3 copies, so failed messages survive the loss of a broker
+        cleanup-policy: delete # normal time-based deletion (no compaction: every failed message matters)
+        retention-ms: 2592000000  # 30 days, long enough for a person to review the failed messages
