@@ -138,3 +138,8 @@ li em {
   background: rgba(245, 158, 11, 0.25);
   font-weight: 600;
 }
+
+.tabla-metricas .critico {
+  background: rgba(239, 68, 68, 0.3);
+  font-weight: 600;
+}

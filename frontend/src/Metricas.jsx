@@ -4,6 +4,19 @@ import "./index.css"
 
 // Must match app.cobertura.umbral-aprobadas in the notificaciones service.
 const UMBRAL_ALERTA = 3
+const UMBRAL_CRITICO = 6
+
+function nivelDe(aprobadas) {
+  if (aprobadas >= UMBRAL_CRITICO) return 'critico'
+  if (aprobadas >= UMBRAL_ALERTA) return 'riesgo'
+  return 'normal'
+}
+
+const ETIQUETAS = {
+  critico: 'Cobertura crítica',
+  riesgo: 'Riesgo de cobertura',
+  normal: 'Normal',
+}
 
 export default function Metricas() {
   const [metricas, setMetricas] = useState([])
@@ -51,20 +64,20 @@ export default function Metricas() {
               <th>Cobertura</th>
             </tr>
           </thead>
-          <tbody>
-            {metricas.map((m) => (
-              <tr key={m.period}>
-                <td>{m.period}</td>
-                <td>{m.created}</td>
-                <td>{m.approved}</td>
-                <td>{m.rejected}</td>
-                <td>{m.approvedDays}</td>
-                <td className={m.approved >= UMBRAL_ALERTA ? 'riesgo' : 'normal'}>
-                    {m.approved >= UMBRAL_ALERTA ? 'Riesgo de cobertura' : 'Normal'}
-                    </td>
-              </tr>
-            ))}
-          </tbody>
+         <tbody>
+            {metricas.map((m) => {
+                const nivel = nivelDe(m.approved)
+                return (
+                <tr key={m.period}>
+                    <td>{m.period}</td>
+                    <td>{m.created}</td>
+                    <td>{m.approved}</td>
+                    <td>{m.rejected}</td>
+                    <td>{m.approvedDays}</td>
+                    <td className={nivel}>{ETIQUETAS[nivel]}</td>
+                </tr>)
+            })}
+        </tbody>
         </table>
       )}
     </section>
