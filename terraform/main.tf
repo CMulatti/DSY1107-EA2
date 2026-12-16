@@ -70,6 +70,22 @@ resource "aws_apigatewayv2_integration" "solicitudes_elemento" {
   }
 }
 
+resource "aws_apigatewayv2_integration" "metricas" {
+  api_id                 = aws_apigatewayv2_api.api_manager.id
+  integration_type       = "HTTP_PROXY"
+  integration_method     = "ANY"
+  integration_uri        = "https://example.com/api/analitica/metricas"   # placeholder, replaced later
+  payload_format_version = "1.0"
+
+  lifecycle {
+    ignore_changes = [integration_uri]
+  }
+}
+
+output "integracion_metricas_id" {
+  value = aws_apigatewayv2_integration.metricas.id
+}
+
 locals {
   rutas_solicitudes = {
     "GET /solicitudes"                = { scope = "solicitudes/read",    integracion = aws_apigatewayv2_integration.solicitudes_coleccion.id }
@@ -78,6 +94,7 @@ locals {
     "PUT /solicitudes/{id}"           = { scope = "solicitudes/write",   integracion = aws_apigatewayv2_integration.solicitudes_elemento.id }
     "DELETE /solicitudes/{id}"        = { scope = "solicitudes/write",   integracion = aws_apigatewayv2_integration.solicitudes_elemento.id }
     "PUT /solicitudes/{id}/decision" = { scope = "solicitudes/aprobar", integracion = aws_apigatewayv2_integration.solicitudes_decision.id }
+    "GET /metricas"                  = { scope = "solicitudes/aprobar", integracion = aws_apigatewayv2_integration.metricas.id }
   }
 }
 

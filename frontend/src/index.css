@@ -111,3 +111,30 @@ li em {
   border-radius: 6px;
   margin-bottom: 1rem;
 }
+
+.tabla-metricas {
+  border-collapse: collapse;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.tabla-metricas th,
+.tabla-metricas td {
+  padding: 0.7rem 1.2rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.tabla-metricas th {
+  background: rgba(128, 128, 128, 0.15);
+  font-weight: 600;
+}
+
+.tabla-metricas tbody tr:hover {
+  background: rgba(128, 128, 128, 0.08);
+}
+
+.tabla-metricas .riesgo {
+  background: rgba(245, 158, 11, 0.25);
+  font-weight: 600;
+}
