@@ -1,7 +1,7 @@
 variable "estudiante" {
   description = "Tu apellido en minúsculas. Hace únicos varios recursos."
   type        = string
-  default     = "grupoxx-mulatti-parcial2"
+  default     = "grupoxx-mulatti-final"
 }
 
 variable "aws_region" {

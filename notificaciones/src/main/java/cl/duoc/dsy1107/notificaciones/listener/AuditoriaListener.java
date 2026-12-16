@@ -44,9 +44,10 @@ public class AuditoriaListener {
             log.info("[AUDITORIA] ACK enviado (deliveryTag={})", deliveryTag);
 
         } catch (Exception e) {
-            log.error("[AUDITORIA] Evento inválido, va a la DLQ: {}", e.getMessage());
+            // Auditoria has no temporary errors (it sends no email), so every failure is permanent.
+            log.error("[AUDITORIA] [FAILED] error permanente, no se reintenta: {}", e.getMessage());
             canal.basicNack(deliveryTag, false, false);
-            log.warn("[AUDITORIA] NACK enviado sin reencolar (deliveryTag={})", deliveryTag);
+            log.warn("[AUDITORIA] [DLQ] mensaje enviado a la DLQ (deliveryTag={})", deliveryTag);
         }
     }
 }

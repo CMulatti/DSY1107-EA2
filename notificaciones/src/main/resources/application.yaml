@@ -68,3 +68,6 @@ app:
     # An alert is raised when a month reaches this many approved vacations.
     # Temporarily 1 so we see the alert at once; set it to 3 afterwards.
     umbral-aprobadas: 3
+
+  correo:
+    fallos-simulados: 0   # demo only: fail the first N attempts of every message

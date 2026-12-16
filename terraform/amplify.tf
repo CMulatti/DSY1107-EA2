@@ -1,5 +1,5 @@
 resource "aws_amplify_app" "front" {
-  name     = "dsy1107-grupoxx-mulatti-parcial2"
+  name     = "dsy1107-grupoxx-mulatti-final"
   platform = "WEB"
 
   custom_rule {

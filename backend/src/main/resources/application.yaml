@@ -38,7 +38,7 @@ spring:
   # arranca -- eso es preferible a arrancar con una clave filtrada en el codigo.
   # ---------------------------------------------------------------------------
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://dsy1107-db-grupoxx-mulatti-parcial2.cncwygkwqac0.us-east-1.rds.amazonaws.com:5432/dsy1107?sslmode=require}
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://dsy1107-db-grupoxx-mulatti-final.cncwygkwqac0.us-east-1.rds.amazonaws.com:5432/dsy1107?sslmode=require}
     username: ${SPRING_DATASOURCE_USERNAME:postgres}
     password: ${SPRING_DATASOURCE_PASSWORD}
 
@@ -63,7 +63,7 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_QOsAjFxhO
+          issuer-uri: https://cognito-idp.us-east-1.amazonaws.com/us-east-1_lFet5YIgk
 
   rabbitmq:
     addresses: localhost:5672,localhost:5673,localhost:5674
@@ -112,16 +112,14 @@ backend:
     # despliegue real el CORS lo pone el API Gateway. Sin barra final.
     origenes:
       - http://localhost:5173
-      - https://main.d2ou1c1vjbjjq4.amplifyapp.com
+      - https://main.d1491sig07azeg.amplifyapp.com
 
 # -----------------------------------------------------------------------------
 # Actuator: /actuator/health es el health check que usa ECS (healthCheck en
 # terraform/ecs.tf) para saber si la task sigue viva.
 #
-#   exposure.include: health  -> por HTTP no se publica nada mas. Este backend
-#     no valida el token (eso lo hace el JWT authorizer del API Gateway), asi
-#     que lo que se exponga aqui queda al alcance de quien alcance el 8080.
-#
+#   exposure.include: health  -> por HTTP no se publica nada mas.
+# the API Gateway is the first check and the backend validates the JWT too as a second layer.
 #   show-details: never       -> la respuesta es exactamente {"status":"UP"}.
 # -----------------------------------------------------------------------------
 management:

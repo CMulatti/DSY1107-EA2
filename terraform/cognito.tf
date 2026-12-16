@@ -1,7 +1,7 @@
 # El user pool es el "tenant" de la guía 1.2.3: el directorio donde viven los
 # usuarios y, a la vez, el servidor de autorización que emite los tokens.
 resource "aws_cognito_user_pool" "pool" {
-  name = "dsy1107-vacaciones-2"
+  name = "dsy1107-vacaciones-final"
 
   user_pool_tier = "ESSENTIALS"
 
@@ -32,7 +32,7 @@ resource "aws_cognito_user_pool" "pool" {
 }
 
 resource "aws_cognito_user_pool_domain" "hosted_ui" {
-  domain       = "dsy1107-vacaciones-2"
+  domain       = "dsy1107-vacaciones-final"
   user_pool_id = aws_cognito_user_pool.pool.id
 
   # 1 = Hosted UI clásica. La versión 2 (Managed Login) exige definir un
