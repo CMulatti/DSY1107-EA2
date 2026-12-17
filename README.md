@@ -8,10 +8,10 @@ etapa del curso agregó una pieza a la misma base de código:
 
 | Etapa | Qué agregó | Documentación |
 |---|---|---|
-| 1 y 2 | Backend Spring Boot + RDS PostgreSQL, login con Cognito (OAuth2 PKCE), API Gateway con JWT y scopes, frontend React; todo en AWS con Terraform (ECS, Amplify, Lambda de scopes) | `docs/PARCIAL1.md` |
-| 3 | RabbitMQ: cluster de 3 nodos, notificaciones, DLQ, `rabbitadmin` | `docs/PARCIAL2.md` |
-| 4 | Kafka: eventos y métricas, `analitica`, `kafkaadmin`, Kafka UI | `docs/PARCIAL3.md` |
-| **5 (esta)** | Integración de todo, reintentos en RabbitMQ, pestaña de **Métricas** para el aprobador, flujo completo por el API Gateway | este documento |
+| PARCIAL1 | Backend Spring Boot + RDS PostgreSQL, login con Cognito (OAuth2 PKCE), API Gateway con JWT y scopes, frontend React; todo en AWS con Terraform (ECS, Amplify, Lambda de scopes) | `docs/PARCIAL1.md` |
+| PARCIAL2 | RabbitMQ: cluster de 3 nodos, notificaciones, DLQ, `rabbitadmin` | `docs/PARCIAL2.md` |
+| PARCIAL3 | Kafka: eventos y métricas, `analitica`, `kafkaadmin`, Kafka UI | `docs/PARCIAL3.md` |
+| **EXAMEN FINAL** | Integración de todo, reintentos en RabbitMQ, pestaña de **Métricas** para el aprobador, flujo completo por el API Gateway | este documento |
 
 Este README es la **vista general**: diagramas, resumen de cada parte y cómo ejecutar el
 conjunto. El detalle de cada etapa está en los README de `docs/`.
